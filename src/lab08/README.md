@@ -108,13 +108,60 @@ def student_from_dict(d) -> dict:
     validate_student(rec)
     return rec
 ```
+## Модуль ```serialize.pu```
+
+В функции ```students_from_json``` релизована политика **skip** и **strict** по выбору.
+
+```python
+import json
+
+from src.lab08.models import validate_student, STUDENT_FIELDS, student_from_dict
+
+
+def students_to_json(students, path):
+    """Сохраняет список записей студентов в JSON-файл."""
+    for i, rec in enumerate(students):
+        try:
+            validate_student(rec)
+        except ValueError as e:
+            raise ValueError(f"students[{i}]: {e}") from e
+
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(students, f, ensure_ascii=False, indent=2)
+
+def students_from_json(path, *, policy='strict') -> list[dict]:
+    if policy not in ('strict', 'skip'):
+        raise ValueError(f"policy: {policy!r}, ожидается 'strict' или 'skip'")
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    if not isinstance(data, list):
+        raise ValueError(f"Ожидается json-массив, получено {type(data).__name__}")
+    students = []
+    skipped = []
+    for i, item in enumerate(data):
+        try:
+            students.append(student_from_dict(item))
+        except ValueError as e:
+            if policy == 'strict':
+                raise ValueError(f"{path}: запись [{i}]: {e}") from e
+            skipped.append((i,str(e)))
+    if skipped:
+        print(f"Пропущено записей: {len(skipped)}")
+        for i, reason in skipped:
+            print(f"Запись {i}: {reason}")
+    return students
+```
+
+
+
+
 ## Проверка модуля ```models.py```
 
 [Скрипт для прооверки работы](tests.py)
 
 ![Вывод работы скрипта](../../images/lab08/tests.png)
 
-Примеры невалидных данных:
+Примеры работы с невалидными данными:
 
 ![alt text](../../images/lab08/wrong_date.png)
 
@@ -122,3 +169,31 @@ def student_from_dict(d) -> dict:
 
 ![alt text](../../images/lab08/wrong_string.png)
 
+
+## Модуль ```serialize.py```
+
+[Скрипт для теста модуля](json_tests.py)
+
+Скрипт создает список записей из файла ```students_input.json``` и записывает её в файл ```students_output.json```
+
+Файл ```students_input.json```:
+
+```json
+[
+  {"fio": "Иванов Иван Иванович", "birthdate": "2007-05-14", "group": "БИВТ-26-6-1", "gpa": 4.3},
+  {"fio": "Петров Петр Петрович", "birthdate": "2003-02-28", "group": "БИВТ-26-6-2", "gpa": 4.9},
+  {"fio": "Сидорова Анна Анатольевна", "birthdate": "2036-11-02", "group": "БИВТ-26-6-1", "gpa": "5.0"}
+]
+```
+
+Результат работы скрипта: ```students_output.json```
+
+![students_output](../../images/lab08/students_output.png)
+
+При попытке десериализации из ```students_bad.json``` со значением policy='strict'(стоит по умолчанию) программа падает с ошибкой, понятной пользователю
+
+![alt text](../../images/lab08/gpa_7.png)
+
+При policy='skip' в терминал выводятся индексы пропущенных записей и причина их пропуска.
+
+![skip_policy](../../images/lab08/skip_policy.png)

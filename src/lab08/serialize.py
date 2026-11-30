@@ -33,8 +33,5 @@ def students_from_json(path, *, policy='strict') -> list[dict]:
     if skipped:
         print(f"Пропущено записей: {len(skipped)}")
         for i, reason in skipped:
-            print(f"{i}: {reason}")
+            print(f"Запись {i}: {reason}")
     return students
-
-students = students_from_json('data/students.json', policy='skip')
-print(students)
