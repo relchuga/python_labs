@@ -85,7 +85,6 @@ def main():
             rows += bench_sorting(n)
             rows += bench_two_sum(n)
         else:
-            # O(n^2) на 100000 не гоняем — по образцу это "> 60"
             for name in SORTS:
                 rows.append(("sort", n, name, "> 60"))
         rows += bench_search(n)
