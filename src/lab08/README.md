@@ -114,7 +114,6 @@ def student_from_dict(d) -> dict:
     rec["gpa"] = gpa_fl
     validate_student(rec)
     return rec
-
 ```
 
 
