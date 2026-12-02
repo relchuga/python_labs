@@ -40,11 +40,14 @@ def validate_student(rec) -> None:
         raise ValueError(f"Несоотвествие полей: {set(rec)} не подходит под {set(STUDENT_FIELDS)}")
     
     fio, birthdate, group, gpa = (rec[field] for field in STUDENT_FIELDS)
+
+    if not isinstance(fio, str) or not fio.strip():
+        raise ValueError(f"fio должно быть непустой строкой, отличной от пробелов, получено {fio!r}")    
     
     if not isinstance(group, str) or not group.strip():
         raise ValueError(f"group должно быть непустой строкой, отличной от пробелов, получено {group}")
     
-    if not isinstance(gpa, (int, float)):
+    if isinstance(gpa, bool) or not isinstance(gpa, (int, float)):
         raise TypeError(f"gpa должно быть int или float, получено {gpa} : {type(gpa)}")
     
     gpa_float = float(gpa)

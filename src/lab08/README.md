@@ -9,13 +9,17 @@
 STUDENT_FIELDS = ("fio", "birthdate", "group", "gpa")
 from datetime import date
 
+
+
+
+
 def make_student(fio, birthdate, group, gpa) -> dict:
     
     if not isinstance(fio, str) or not fio.strip():
-        raise ValueError(f"fio должно быть непустой строкой, отличной от пробелов, получено {fio}")
+        raise ValueError(f"fio должно быть непустой строкой, отличной от пробелов, получено {fio!r}")
     
     if not isinstance(group, str) or not group.strip():
-        raise ValueError(f"group должно быть непустой строкой, отличной от пробелов, получено {group}")
+        raise ValueError(f"group должно быть непустой строкой, отличной от пробелов, получено {group!r}")
     
     if not isinstance(gpa, (int, float)):
         raise TypeError(f"gpa должно быть int или float, получено {gpa} : {type(gpa)}")
@@ -44,11 +48,14 @@ def validate_student(rec) -> None:
         raise ValueError(f"Несоотвествие полей: {set(rec)} не подходит под {set(STUDENT_FIELDS)}")
     
     fio, birthdate, group, gpa = (rec[field] for field in STUDENT_FIELDS)
+
+    if not isinstance(fio, str) or not fio.strip():
+        raise ValueError(f"fio должно быть непустой строкой, отличной от пробелов, получено {fio!r}")    
     
     if not isinstance(group, str) or not group.strip():
         raise ValueError(f"group должно быть непустой строкой, отличной от пробелов, получено {group}")
     
-    if not isinstance(gpa, (int, float)):
+    if isinstance(gpa, bool) or not isinstance(gpa, (int, float)):
         raise TypeError(f"gpa должно быть int или float, получено {gpa} : {type(gpa)}")
     
     gpa_float = float(gpa)
@@ -107,49 +114,7 @@ def student_from_dict(d) -> dict:
     rec["gpa"] = gpa_fl
     validate_student(rec)
     return rec
-```
-## Модуль ```serialize.pu```
 
-В функции ```students_from_json``` релизована политика **skip** и **strict** по выбору.
-
-```python
-import json
-
-from src.lab08.models import validate_student, STUDENT_FIELDS, student_from_dict
-
-
-def students_to_json(students, path):
-    """Сохраняет список записей студентов в JSON-файл."""
-    for i, rec in enumerate(students):
-        try:
-            validate_student(rec)
-        except ValueError as e:
-            raise ValueError(f"students[{i}]: {e}") from e
-
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(students, f, ensure_ascii=False, indent=2)
-
-def students_from_json(path, *, policy='strict') -> list[dict]:
-    if policy not in ('strict', 'skip'):
-        raise ValueError(f"policy: {policy!r}, ожидается 'strict' или 'skip'")
-    with open(path, encoding='utf-8') as f:
-        data = json.load(f)
-    if not isinstance(data, list):
-        raise ValueError(f"Ожидается json-массив, получено {type(data).__name__}")
-    students = []
-    skipped = []
-    for i, item in enumerate(data):
-        try:
-            students.append(student_from_dict(item))
-        except ValueError as e:
-            if policy == 'strict':
-                raise ValueError(f"{path}: запись [{i}]: {e}") from e
-            skipped.append((i,str(e)))
-    if skipped:
-        print(f"Пропущено записей: {len(skipped)}")
-        for i, reason in skipped:
-            print(f"Запись {i}: {reason}")
-    return students
 ```
 
 
