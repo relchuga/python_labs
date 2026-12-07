@@ -89,6 +89,7 @@ def student_to_dict(rec) -> dict:
     return {field: rec[field] for field in STUDENT_FIELDS}
 
 def student_from_dict(d) -> dict:
+    """Десериализация: взять из словаря ровно нужные ключи, привести gpa к float, провалидировать"""
     if not isinstance(d, dict):
         raise ValueError("Функция student_from_dict требует на вход словарь")
     missing = [field for field in STUDENT_FIELDS if field not in d]

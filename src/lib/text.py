@@ -1,9 +1,7 @@
 
 def normalize(text: str, *, casefold: bool = True, yo2e: bool = True) -> str:
-    try:
-        type(text) == str
-    except TypeError:
-        print("Введите строку")    
+    if not isinstance(text,str):
+        raise ValueError(f"Функция normalize принимает строку")
     text = text.strip()
     if casefold == True:
         text = text.casefold()
@@ -11,12 +9,11 @@ def normalize(text: str, *, casefold: bool = True, yo2e: bool = True) -> str:
         text = text.lower()
     if yo2e == True:
         text = text.replace("ё", "е")
-        text = text.replace("Ё", "Е")
     text = text.replace('\t', ' ')
     text = text.replace('\r', ' ')
     text = text.replace('\n', ' ')
     text = text.strip()
-    text = ' '.join(x for x in text.split())
+    text = ' '.join(text.split())
     return text
 
 def tokenize(text: str) -> list[str]:
