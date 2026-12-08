@@ -194,4 +194,4 @@ if __name__ == "__main__":
 
 Попытка записи с gpa 7.0
 
-![alt text](../../images/lab09/wrong gpa.png)
+![alt text](../../images/lab09/wrong_gpa.png)
